@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101744" />
+  <meta name="description" content="把冬天装进一只会下雪的水晶球。" />
+  <title>Winter Keepsake · 把冬天装进水晶球</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+  <style>
+    .scene-error { position:fixed; inset:0; z-index:10; display:none; place-items:center; padding:24px; background:#101744; color:#fff; text-align:center; font:14px/1.7 system-ui,sans-serif; }
+    .scene-error.visible { display:grid; }
+    .scene-error section { max-width:440px; padding:28px; border:1px solid #f6df9b44; border-radius:18px; background:#111943cc; }
+    .scene-error h2 { margin:0 0 10px; color:#f6d98c; font-size:20px; }
+    .scene-error p { margin:0; opacity:.8; }
+    .greeting { pointer-events:none; }
+    .greeting h1 { font-size:clamp(44px,7.5vw,82px); }
+    .controls button { width:38px; height:38px; }
+    .controls .share-button { font-size:15px; }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="stars" aria-hidden="true"></div>
+    <div id="scene" aria-label="可拖动旋转的 3D 圣诞水晶球"></div>
+
+    <header class="greeting">
+      <p class="eyebrow">A WINTER MOMENT, JUST FOR YOU</p>
+      <h1>Merry Christmas</h1>
+      <p class="subtitle">把冬天装进水晶球</p>
+    </header>
+
+    <p id="intro" class="intro" aria-live="polite">
+      <span class="intro-line"></span><span>雪落下来时，愿你被温柔包围</span><span class="intro-line"></span>
+    </p>
+
+    <nav class="controls" aria-label="水晶球控制">
+      <button id="snow-toggle" type="button" aria-label="暂停飘雪" title="暂停飘雪">❄</button>
+      <button id="spin-toggle" type="button" aria-label="暂停旋转" title="暂停旋转">⟳</button>
+      <button id="restart" type="button" aria-label="重新播放场景" title="重新播放">↻</button>
+      <button id="share-button" class="share-button" type="button" aria-label="分享水晶球" title="分享">↗</button>
+      <span class="hint">拖动旋转 · 滚轮缩放</span>
+    </nav>
+
+    <p class="signature">made with <span>✦</span> for someone special</p>
+  </main>
+
+  <div id="scene-error" class="scene-error" role="alert" aria-live="assertive">
+    <section>
+      <h2>水晶球暂时没有亮起来</h2>
+      <p>请使用较新的 Chrome、Edge、Safari 或 Firefox，并确认浏览器已启用硬件加速后重试。</p>
+    </section>
+  </div>
+
+  <script type="module">
+    import('./src/main.js').catch((error) => {
+      console.error('Unable to start the Christmas globe scene:', error);
+      document.getElementById('scene-error').classList.add('visible');
+    });
+    document.getElementById('share-button').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url: location.href });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(location.href);
+          button.textContent = '✓';
+          setTimeout(() => { button.textContent = '↗'; }, 1500);
+        } else {
+          window.prompt('复制水晶球链接：', location.href);
+        }
+      } catch (error) {
+        if (error?.name !== 'AbortError') window.prompt('复制水晶球链接：', location.href);
+      }
+    });
+  </script>
+</body>
+</html>
